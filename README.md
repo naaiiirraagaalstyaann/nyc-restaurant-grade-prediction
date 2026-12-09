@@ -106,23 +106,39 @@ Almost all errors are between neighbouring grades (A↔B, B↔C). Only 9 of 2,43
 - Predicting the grade **before** the visit, from history alone, is much harder (macro-F1 0.38): the inspection itself reveals the risk.
 
 ## How to run
+
+**1. Clone the repository**
 ```bash
 git clone https://github.com/naaiiirraagaalstyaann/nyc-restaurant-grade-prediction.git
 cd nyc-restaurant-grade-prediction
+```
+
+**2. Create an environment and install dependencies**
+
+*Linux / macOS*
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-jupyter lab nyc_inspections_project.ipynb
 ```
 
-> **Note (Ubuntu/Debian):** if `python3 -m venv .venv` fails with "ensurepip is not available", install the venv module first:
-> `sudo apt install python3-venv -y`
->
-> **Windows (PowerShell):** activate the environment with `.venv\Scripts\activate` instead of `source .venv/bin/activate`.
+*Windows (PowerShell)*
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
 
+> **Ubuntu/Debian:** if creating the environment fails with "ensurepip is not available", run `sudo apt install python3-venv -y` first.
+> **macOS:** if `python3` is not found, install Python from [python.org](https://www.python.org/downloads/) or with `brew install python`.
+
+**3. Open the notebook**
+```bash
+jupyter lab nyc_inspections_project.ipynb
+```
 Run all cells from top to bottom. The first run downloads the data from NYC Open Data, which takes a few minutes, and caches it in `data/`. All random processes use `RANDOM_STATE = 42`.
 
-To redraw the diagrams in `images/`:
+**Optional: redraw the diagrams in `images/`**
 ```bash
 python make_diagrams.py
 ```
