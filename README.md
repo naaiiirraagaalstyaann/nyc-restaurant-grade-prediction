@@ -1,6 +1,6 @@
 # Predicting NYC Restaurant Re-inspection Grades
 
-![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
+![Python](https://img.shields.io/badge/Python-3.12--3.13-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-orange)
 ![pandas](https://img.shields.io/badge/pandas-3.0-150458)
 ![Status](https://img.shields.io/badge/status-complete-success)
