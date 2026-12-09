@@ -148,8 +148,7 @@ python make_diagrams.py
 - NYC DOHMH. [Restaurant Inspection Results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j), NYC Open Data.
 - NYC DOHMH. [How We Score and Grade](https://www.nyc.gov/assets/doh/downloads/pdf/rii/how-we-score-grade.pdf).
 - Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. *JMLR*, 12, 2825–2830.
-- Notebook structure inspired by Daniel Bourke's [Zero to Mastery ML](https://github.com/mrdbourke/zero-to-mastery-ml) heart disease project.
 
 ## Author
-**[Your Name]**: final project for [Course name], [University], 2026
-[LinkedIn](https://www.linkedin.com/in/your-profile) · [Email](mailto:you@example.com)
+**Naira Galstyan**: final project for Algorithms and Programming languages, UFAR, 2026
+
