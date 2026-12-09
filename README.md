@@ -108,7 +108,7 @@ Almost all errors are between neighbouring grades (A↔B, B↔C). Only 9 of 2,43
 ## How to run
 ```bash
 git clone https://github.com/naaiiirraagaalstyaann/https://github.com/naaiiirraagaalstyaann/nyc-restaurant-grade-prediction.git
-cd nyc-restaurant-grade-prediction
+cd nyc_restaurant_grade_prediction
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
