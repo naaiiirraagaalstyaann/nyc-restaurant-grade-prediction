@@ -1,5 +1,6 @@
 # Predicting NYC Restaurant Re-inspection Grades
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/naaiiirraagaalstyaann/nyc-restaurant-grade-prediction/blob/main/nyc_inspections_project_colab.ipynb)
 ![Python](https://img.shields.io/badge/Python-3.12--3.13-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-orange)
 ![pandas](https://img.shields.io/badge/pandas-3.0-150458)
@@ -112,6 +113,10 @@ Almost all errors are between neighbouring grades (A↔B, B↔C). Only 9 of 2,43
 
 ## How to run
 
+**Quickest option, nothing to install:** click the **Open in Colab** badge at the top of this page (or [this link](https://colab.research.google.com/github/naaiiirraagaalstyaann/nyc-restaurant-grade-prediction/blob/main/nyc_inspections_project_colab.ipynb)), run the setup cell, then choose **Runtime → Run all**. You only need a Google account. All results and charts are already saved in the notebook, so you can also just read it without running anything.
+
+**To run on your own computer:**
+
 **1. Get the code**
 ```bash
 git clone https://github.com/naaiiirraagaalstyaann/nyc-restaurant-grade-prediction.git
@@ -149,6 +154,7 @@ python make_diagrams.py
 ### Troubleshooting
 | Problem | Fix |
 |---|---|
+| Colab says to restart after the setup cell | Choose **Runtime → Restart session**, then **Runtime → Run all** |
 | `git` is not recognized (Windows) | Install [Git](https://git-scm.com/downloads), or use **Code → Download ZIP** |
 | `python` opens the Microsoft Store (Windows) | Install Python from [python.org](https://www.python.org/downloads/) and tick **"Add python.exe to PATH"** |
 | "running scripts is disabled" when activating (Windows) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again |
