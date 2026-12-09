@@ -105,13 +105,19 @@ Almost all errors are between neighbouring grades (A↔B, B↔C). Only 9 of 2,43
 - **Practical message for restaurant owners:** before a re-inspection, reducing *critical* violations matters far more than anything else.
 - Predicting the grade **before** the visit, from history alone, is much harder (macro-F1 0.38): the inspection itself reveals the risk.
 
+## Prerequisites
+- [Git](https://git-scm.com/downloads), or download the project as a ZIP (see step 1)
+- [Python 3.12 or 3.13](https://www.python.org/downloads/). On Windows, tick **"Add python.exe to PATH"** during installation.
+- An internet connection, since the notebook downloads the data on first run
+
 ## How to run
 
-**1. Clone the repository**
+**1. Get the code**
 ```bash
 git clone https://github.com/naaiiirraagaalstyaann/nyc-restaurant-grade-prediction.git
 cd nyc-restaurant-grade-prediction
 ```
+No Git? Click the green **Code** button on this page, choose **Download ZIP**, unzip it, and open a terminal in the unzipped folder.
 
 **2. Create an environment and install dependencies**
 
@@ -129,19 +135,27 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-> **Ubuntu/Debian:** if creating the environment fails with "ensurepip is not available", run `sudo apt install python3-venv -y` first.
-> **macOS:** if `python3` is not found, install Python from [python.org](https://www.python.org/downloads/) or with `brew install python`.
-
 **3. Open the notebook**
 ```bash
 jupyter lab nyc_inspections_project.ipynb
 ```
-Run all cells from top to bottom. The first run downloads the data from NYC Open Data, which takes a few minutes, and caches it in `data/`. All random processes use `RANDOM_STATE = 42`.
+In JupyterLab, choose **Run → Restart Kernel and Run All Cells**. The first run downloads the data from NYC Open Data, which takes a few minutes, and caches it in `data/`. All random processes use `RANDOM_STATE = 42`, so the results match the ones above (small differences are possible because the source data is updated daily).
 
 **Optional: redraw the diagrams in `images/`**
 ```bash
 python make_diagrams.py
 ```
+
+### Troubleshooting
+| Problem | Fix |
+|---|---|
+| `git` is not recognized (Windows) | Install [Git](https://git-scm.com/downloads), or use **Code → Download ZIP** |
+| `python` opens the Microsoft Store (Windows) | Install Python from [python.org](https://www.python.org/downloads/) and tick **"Add python.exe to PATH"** |
+| "running scripts is disabled" when activating (Windows) | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate again |
+| "ensurepip is not available" (Ubuntu/Debian) | Run `sudo apt install python3-venv -y`, then create the environment again |
+| `python3` not found (macOS) | Install Python from [python.org](https://www.python.org/downloads/) or run `brew install python` |
+| "No matching distribution found" during `pip install` | Your Python is too old; install Python 3.12 or 3.13 |
+| Browser doesn't open (WSL / remote server) | Copy the `http://localhost:8888/lab?token=...` link from the terminal into your browser |
 
 ## Repository structure
 ```
