@@ -1,0 +1,155 @@
+# Predicting NYC Restaurant Re-inspection Grades
+
+![Python](https://img.shields.io/badge/Python-3.12%2B-blue)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.9-orange)
+![pandas](https://img.shields.io/badge/pandas-3.0-150458)
+![Status](https://img.shields.io/badge/status-complete-success)
+
+An end-to-end machine learning project that predicts the **letter grade (A, B or C)** a New York City restaurant receives at its **re-inspection**. The prediction uses the violations the inspector found and the restaurant's inspection history, built on about **300,000 official health inspection records** from NYC Open Data.
+
+> **Result:** a tuned Gradient Boosting model reaches **macro-F1 0.856** and **92% accuracy** on future, unseen inspections, and finds **84% of failing (C) restaurants**. A random baseline scores 0.34 macro-F1.
+
+![Project workflow](images/workflow.png)
+
+---
+
+## Table of contents
+- [Problem](#problem)
+- [Dataset](#dataset)
+- [Approach](#approach)
+- [Key findings from the data](#key-findings-from-the-data)
+- [Results](#results)
+- [What drives a restaurant's grade?](#what-drives-a-restaurants-grade)
+- [How to run](#how-to-run)
+- [Repository structure](#repository-structure)
+- [Limitations and future work](#limitations-and-future-work)
+- [References](#references)
+
+---
+
+## Problem
+Every NYC restaurant must post a letter grade in its window. At an **initial** inspection a restaurant can only earn an A (0–13 penalty points). With 14+ points it is **re-inspected**, and only then can it receive a **B (14–27)** or a **C (28+)**.
+
+![How NYC grades restaurants](images/grading_system.png)
+
+**Goal:** given what the inspector observed at a re-inspection, the number and type of violations, plus the restaurant's history and context, predict the grade **without using the numeric score**. Using the score would be data leakage, because the grade is a direct function of it.
+
+| | |
+|---|---|
+| **Task** | Supervised multiclass classification (A / B / C), imbalanced (C ≈ 11%) |
+| **Primary metric** | Macro-F1, so every grade counts equally |
+| **Secondary metrics** | Recall for C, balanced accuracy, ROC-AUC, accuracy, training time |
+
+## Dataset
+- **Source:** [DOHMH New York City Restaurant Inspection Results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j), NYC Department of Health and Mental Hygiene
+- **Collected with:** the Socrata (SODA) API, with paging, retries and local caching
+- **Size:** 295,706 rows × 27 columns (one row per *violation*), aggregated to **92,927 inspections** of 31,000+ restaurants
+- **Modelling set:** 16,195 graded re-inspections (January 2022 – April 2026)
+
+The data is **not included** in this repository. The notebook downloads it automatically on first run.
+
+## Approach
+
+**Part I: data preprocessing and EDA**
+- **Cleaning:** each step is justified and logged. It covers duplicates, placeholder dates (1900-01-01), invalid borough codes (recovered from the ZIP code, then the nearest neighbour), invalid (0, 0) coordinates, inconsistent cuisine labels and restaurant names, and two violation-code formats.
+- **Restructuring:** the data moves from violation level to **inspection level**, with counts per violation area and severity.
+- **Past-only history features:** previous score, days since the previous inspection, prior closures and similar, computed only from earlier inspections so no future information leaks in.
+- **EDA:** univariate, bivariate, multivariate, group, trend and geographic analysis, with statistical tests.
+
+**Part II: machine learning**
+- **Chronological split:** 70% train, 15% validation, 15% test. The model trains on the past and is tested on the future.
+- **Leakage-safe preprocessing:** imputation, scaling and one-hot encoding sit inside a scikit-learn `Pipeline`.
+- **Seven classifiers** tuned with `GridSearchCV` and `TimeSeriesSplit`: Logistic Regression, Decision Tree, Random Forest, k-NN, SVM, Naive Bayes and Gradient Boosting.
+- **Class imbalance:** handled with `class_weight="balanced"`.
+
+![Chronological split](images/split_timeline.png)
+
+## Key findings from the data
+1. **B and C grades exist only at re-inspections.** This rule defines the modelling population.
+2. **Scores bunch just below the A cut-off.** 22.6% of scores are 12–13 points, but only 1.1% are 14–15.
+3. **Critical violations dominate.** Their count is by far the strongest correlate of the score (Spearman ρ = 0.83).
+4. **The past barely predicts the re-inspection.** The correlation between the previous score and the re-inspection score is only ρ = 0.14.
+5. **A hidden data-quality problem.** Recent B/C grades are recorded as "pending" (Z) until a hearing. That makes recent months look artificially good, so the modelling data stops at April 2026.
+
+## Results
+
+**Model comparison (validation set)**
+
+| Model | Macro-F1 | Recall C | Train–val gap | Fit time |
+|---|---|---|---|---|
+| Random Forest | **0.858** | 0.756 | 0.142 | 2.7 s |
+| **Gradient Boosting** ✔ | 0.850 | **0.833** | 0.044 | 1.5 s |
+| Logistic Regression | 0.841 | 0.821 | −0.003 | 0.1 s |
+| SVM | 0.837 | 0.771 | 0.065 | 14.5 s |
+| Decision Tree | 0.831 | 0.765 | 0.003 | 0.1 s |
+| Naive Bayes | 0.741 | 0.720 | −0.002 | <0.1 s |
+| k-Nearest Neighbours | 0.731 | 0.577 | 0.269 | <0.1 s |
+
+**Why Gradient Boosting and not Random Forest?** Their macro-F1 difference is smaller than the cross-validation noise (±0.01). Gradient Boosting finds **8 percentage points more failing restaurants**, overfits far less (Random Forest scores 1.00 on the training data) and trains twice as fast.
+
+**Final model on the untouched test set (November 2025 – April 2026)**
+
+| Metric | Gradient Boosting | Random baseline |
+|---|---|---|
+| Macro-F1 | **0.856** | 0.340 |
+| Accuracy | **0.920** | 0.518 |
+| Balanced accuracy | **0.881** | 0.342 |
+| Recall for C | **0.839** | 0.131 |
+| ROC-AUC (one-vs-rest) | **0.983** | 0.504 |
+
+Almost all errors are between neighbouring grades (A↔B, B↔C). Only 9 of 2,430 inspections confuse A with C.
+
+## What drives a restaurant's grade?
+- The **number of critical violations** is by far the most important feature (permutation importance), and the probability of a C rises sharply between 2 and 5 critical violations.
+- **Personal-hygiene** and **facility-design** violations add information beyond the counts.
+- **Practical message for restaurant owners:** before a re-inspection, reducing *critical* violations matters far more than anything else.
+- Predicting the grade **before** the visit, from history alone, is much harder (macro-F1 0.38): the inspection itself reveals the risk.
+
+## How to run
+```bash
+git clone https://github.com/naaiiirraagaalstyaann/https://github.com/naaiiirraagaalstyaann/nyc-restaurant-grade-prediction.git
+cd nyc-restaurant-grade-prediction
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter lab nyc_inspections_project.ipynb
+```
+Run all cells from top to bottom. The first run downloads the data from NYC Open Data, which takes a few minutes, and caches it in `data/`. All random processes use `RANDOM_STATE = 42`.
+
+To redraw the diagrams in `images/`:
+```bash
+python make_diagrams.py
+```
+
+## Repository structure
+```
+├── nyc_inspections_project.ipynb   # full workflow: data → EDA → models → interpretation
+├── make_diagrams.py                # draws the explanatory diagrams
+├── images/                         # workflow, grading, data-structure, split and pipeline diagrams
+├── requirements.txt                # Python dependencies
+├── .gitignore                      # keeps data/ and checkpoints out of the repo
+└── README.md
+```
+
+## Limitations and future work
+**Limitations**
+- The data has no per-violation severity levels.
+- There is only about 3 years of history, and restaurants that closed are under-represented (retention bias).
+- The newest months were excluded because their grades are still pending.
+- The model explains grades from the inspection; it does not forecast them.
+
+**Future work**
+- Add neighbourhood socio-economic data (e.g. from the Census API).
+- Try ordinal classification that respects A < B < C.
+- Use SHAP values for per-restaurant explanations.
+- Model the time until the next failed inspection.
+
+## References
+- NYC DOHMH. [Restaurant Inspection Results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j), NYC Open Data.
+- NYC DOHMH. [How We Score and Grade](https://www.nyc.gov/assets/doh/downloads/pdf/rii/how-we-score-grade.pdf).
+- Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python. *JMLR*, 12, 2825–2830.
+- Notebook structure inspired by Daniel Bourke's [Zero to Mastery ML](https://github.com/mrdbourke/zero-to-mastery-ml) heart disease project.
+
+## Author
+**[Your Name]**: final project for [Course name], [University], 2026
+[LinkedIn](https://www.linkedin.com/in/your-profile) · [Email](mailto:you@example.com)
