@@ -43,6 +43,7 @@ Every NYC restaurant must post a letter grade in its window. At an **initial** i
 
 ## Dataset
 - **Source:** [DOHMH New York City Restaurant Inspection Results](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j/about_data), NYC Department of Health and Mental Hygiene
+- > **Can't open the link (403 Forbidden)?** The NYC Open Data site blocks some networks and regions. Try another network (e.g. mobile data) or a VPN with a US location. The easiest option is to open the notebook in **Google Colab** (badge above): it already shows all results, and it can download the data from Google's servers.
 - **Collected with:** the Socrata (SODA) API, with paging, retries and local caching
 - **Size:** 295,706 rows × 27 columns (one row per *violation*), aggregated to **92,927 inspections** of 31,000+ restaurants
 - **Modelling set:** 16,195 graded re-inspections (January 2022 – April 2026)
